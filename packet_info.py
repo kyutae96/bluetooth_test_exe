@@ -1,0 +1,118 @@
+"""
+Packet Information and Constants
+안드로이드 PacketInfo 클래스에 해당하는 패킷 정의
+"""
+
+# Packet Headers
+HEADER_PASSWORD = 0x40
+HEADER_SOUND_PROCESSOR_INFO = 0x41
+HEADER_MAP_DATA_INFORMATION = 0x42
+HEADER_SOUND_PROCESSOR_STATUS = 0x43
+HEADER_VALUE_PROGRAM = 0x44
+HEADER_VALUE_MAX_OUTPUT = 0x45
+HEADER_VALUE_VOLUME = 0x46
+HEADER_VALUE_TELECOIL = 0x47
+HEADER_VALUE_NOTIFICATION = 0x48
+HEADER_VALUE_LED = 0x49
+HEADER_ERROR = 0xFF
+
+# Map Share Headers
+HEADER_READ_ISD_ID_AND_USER = 0x4A
+HEADER_WRITE_ISD_ID_AND_USER = 0x6C
+HEADER_WRITE_MAP_DATA = 0x6D
+HEADER_DELETE_ALL_SELECT_SLOT_MAP_DATA = 0x6E
+HEADER_DELETE_SELECT_SLOT_MAP_DATA = 0x6F
+HEADER_START_COMMAND = 0x60
+HEADER_END_COMMAND = 0x61
+HEADER_INIT_MAP_DATA_COMMAND = 0x71
+HEADER_ERROR_MAP_DATA = 0xF0
+
+# Packet Sizes
+PACKET_SIZE_PASSWORD = 5  # Header(1) + Password(4)
+PACKET_SIZE_PROCESSOR_INFO = 9
+PACKET_SIZE_PROCESSOR_STATUS = 8
+PACKET_SIZE_NOTIFICATION = 2
+PACKET_SIZE_LED = 2
+PACKET_SIZE_TELECOIL = 2
+PACKET_SIZE_PROGRAM = 2
+PACKET_SIZE_MAX_OUTPUT = 2
+PACKET_SIZE_VOLUME = 2
+PACKET_SIZE_MANUFACTURE_CODE = 5
+PACKET_SIZE_PAIRING_KEY_CODE = 7
+PACKET_SIZE_ERROR = 3
+
+# Password Values
+PASSWORD_PASS = 0x01
+
+# Initial Values
+INIT_VALUE_BATTERY = 0
+INIT_VALUE_NOTIFICATION = 0
+INIT_VALUE_LED = 0
+INIT_VALUE_TELECOIL = 0
+INIT_VALUE_MAX_OUTPUT = 0
+INIT_VALUE_VOLUME = 0
+INIT_VALUE_PROGRAM = 0
+
+# Timeouts (milliseconds)
+CCCD_TIMEOUT_MS = 10000
+PASSWORD_TIMEOUT_MS = 10000
+STATUS_TIMEOUT_MS = 10000
+PACKET_RESPONSE_TIMEOUT_MS = 10000
+CHECK_BATTERY_DELAY_MS = 30000
+SEND_PACKET_DELAY_MS = 100
+
+
+def packet_maker(header: int, payload: bytes = None, max_len: int = 1) -> bytes:
+    """
+    패킷 생성 함수
+    안드로이드의 packetMaker와 동일
+    """
+    packet = bytearray(max_len)
+    packet[0] = header & 0xFF
+
+    if payload:
+        copy_len = min(max_len - 1, len(payload))
+        packet[1:1+copy_len] = payload[:copy_len]
+
+    return bytes(packet)
+
+
+def bytes_to_hex_string(data: bytes) -> str:
+    """바이트 배열을 Hex 문자열로 변환"""
+    return ' '.join([f'{b:02X}' for b in data])
+
+
+def hex_string_to_bytes(hex_str: str) -> bytes:
+    """Hex 문자열을 바이트 배열로 변환"""
+    hex_str = hex_str.replace(' ', '').replace(':', '')
+    return bytes.fromhex(hex_str)
+
+
+# Packet Header 이름 매핑
+HEADER_NAMES = {
+    HEADER_PASSWORD: "PASSWORD",
+    HEADER_SOUND_PROCESSOR_INFO: "PROCESSOR_INFO",
+    HEADER_MAP_DATA_INFORMATION: "MAP_DATA_INFORMATION",
+    HEADER_SOUND_PROCESSOR_STATUS: "PROCESSOR_STATUS",
+    HEADER_VALUE_PROGRAM: "PROGRAM",
+    HEADER_VALUE_MAX_OUTPUT: "MAX_OUTPUT",
+    HEADER_VALUE_VOLUME: "VOLUME",
+    HEADER_VALUE_TELECOIL: "TELECOIL",
+    HEADER_VALUE_NOTIFICATION: "NOTIFICATION",
+    HEADER_VALUE_LED: "LED",
+    HEADER_ERROR: "ERROR",
+    HEADER_READ_ISD_ID_AND_USER: "READ_ISD_ID_AND_USER",
+    HEADER_WRITE_ISD_ID_AND_USER: "WRITE_ISD_ID_AND_USER",
+    HEADER_WRITE_MAP_DATA: "WRITE_MAP_DATA",
+    HEADER_DELETE_ALL_SELECT_SLOT_MAP_DATA: "DELETE_ALL_SLOT",
+    HEADER_DELETE_SELECT_SLOT_MAP_DATA: "DELETE_SLOT",
+    HEADER_START_COMMAND: "START_COMMAND",
+    HEADER_END_COMMAND: "END_COMMAND",
+    HEADER_INIT_MAP_DATA_COMMAND: "INIT_MAP_DATA",
+    HEADER_ERROR_MAP_DATA: "ERROR_MAP_DATA",
+}
+
+
+def get_header_name(header: int) -> str:
+    """헤더 코드를 이름으로 변환"""
+    return HEADER_NAMES.get(header, f"UNKNOWN(0x{header:02X})")
